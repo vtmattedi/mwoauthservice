@@ -34,6 +34,7 @@ type Config struct {
 	GoogleRedirectURI                  string
 	TokenEncryptionKey                 string
 	AdminAuthMode                      federation.Mode
+	AdminAPIKey                        string
 	IdentityInternalBaseURL            string
 	IdentityIntrospectionClientID      string
 	IdentityIntrospectionClientSecret  string
@@ -170,6 +171,13 @@ func Load() (Config, error) {
 	cfg.TokenEncryptionKey = strings.TrimSpace(
 		os.Getenv("TOKEN_ENCRYPTION_KEY"),
 	)
+
+	if raw := strings.TrimSpace(os.Getenv("ADMIN_API_KEY")); raw != "" {
+		cfg.AdminAPIKey, err = federation.ParseAdminKey(raw)
+		if err != nil {
+			return Config{}, err
+		}
+	}
 
 	cfg.AdminAuthMode, err = federation.ParseMode(os.Getenv("ADMIN_AUTH_MODE"))
 	if err != nil {

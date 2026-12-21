@@ -8,6 +8,7 @@ import (
 const (
 	SourceLocal     = "local"
 	SourceFederated = "federated"
+	SourceWebAdmin  = "web-admin"
 )
 
 // Principal is the trusted, unified identity exposed to admin handlers.
