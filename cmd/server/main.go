@@ -192,6 +192,11 @@ func main() {
 		os.Exit(1)
 	}
 
+	if cfg.AdminAPIKey != "" {
+		federatedAdmin.WithAdminKey(cfg.AdminAPIKey)
+		slog.Info("MW Web Admin key configured")
+	}
+
 	adminWebAuthnService, err := adminwebauthn.NewService(
 		store,
 		adminwebauthn.Options{

@@ -30,6 +30,7 @@ func ParseMode(raw string) (Mode, error) {
 }
 
 type Authenticator struct {
+	adminKey string
 	mode     Mode
 	audience string
 	client   IntrospectionClient
@@ -44,10 +45,23 @@ func NewAuthenticator(mode Mode, audience string, client IntrospectionClient) (*
 
 func (a *Authenticator) Mode() Mode { return a.mode }
 
+// WithAdminKey lets MW Web Admin in with its shared key. Web Admin signs people in itself,
+// so the key holds every scope. Anything else is handled as before.
+func (a *Authenticator) WithAdminKey(key string) *Authenticator {
+	a.adminKey = key
+	return a
+}
+
 // Require selects federated auth whenever Authorization is present. local is
 // invoked only when no Authorization header was supplied and the mode permits it.
 func (a *Authenticator) Require(requiredScope string, local http.Handler, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if MatchesAdminKey(r, a.adminKey) {
+			subject := OperatorFrom(r)
+			principal := Principal{Source: SourceWebAdmin, IdentitySubject: &subject}
+			next.ServeHTTP(w, r.WithContext(WithPrincipal(r.Context(), principal)))
+			return
+		}
 		authorizations := r.Header.Values("Authorization")
 		if len(authorizations) == 0 {
 			if a.mode == ModeFederated {

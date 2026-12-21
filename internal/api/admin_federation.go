@@ -82,7 +82,7 @@ func federatedActionAudit(service *audit.Service, authorizedScope string, next h
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		principal, ok := federation.Current(r.Context())
-		if !ok || principal.Source != federation.SourceFederated || principal.IdentitySubject == nil {
+		if !ok || (principal.Source != federation.SourceFederated && principal.Source != federation.SourceWebAdmin) || principal.IdentitySubject == nil {
 			next.ServeHTTP(w, r)
 			return
 		}
